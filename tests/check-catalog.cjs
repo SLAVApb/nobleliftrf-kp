@@ -1,0 +1,34 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const base='http://127.0.0.1:8767';
+(async()=>{const browser=await chromium.launch({channel:'msedge'});try{
+ const page=await browser.newPage({viewport:{width:1440,height:1100}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ await page.goto(base);await page.waitForFunction(()=>document.querySelector('#app-message').textContent.includes('Готово'));
+ const state=await(await page.request.get(base+'/api/v1/state')).json();const model=n=>state.models.find(m=>m.model===n).model_id;
+ await page.click('#add');await page.getByLabel('Категория',{exact:true}).selectOption('Учебная техника');
+ await page.getByLabel('Категория',{exact:true}).focus();await page.keyboard.press('Tab');assert.equal(await page.locator('#model').evaluate(e=>e===document.activeElement),true);
+ await page.getByLabel('Модель',{exact:true}).selectOption(model('TEST14QC'));await page.waitForFunction(()=>document.querySelectorAll('#options .catalog-entry').length===1);
+ await page.locator('#options button').first().click();
+ for(const [id,value] of Object.entries({client:'ООО Учебный клиент',person:'Иван Примеров',phone:'+7 000 000-00-00',mail:'hidden@example.org',pay:'100% предоплата',ship:'Учебная доставка',valid:'5 рабочих дней',manager:'Анна Примерова',contact:'+7 000 111-11-11',seller:'ООО Учебный продавец\nИНН 0000000000',manager_email:'demo@example.org',seller_site:'example.org',offer:'Учебное предложение. Комплектация и условия поставки — ниже.',trust:'Учебная гарантия 12 месяцев.\nУчебный сервис и поставка запчастей.'}))await page.fill('#'+id,value);
+ await page.getByLabel('Скидка, %',{exact:true}).fill('2');
+ const clean=s=>s.replace(/\s/g,'');assert.match(clean(await page.locator('#totals').innerText()),/2134440,00/);assert.match(clean(await page.locator('#totals').innerText()),/384899,02/);
+ const specs=await page.locator('.specification').innerText();assert(specs.includes('Мачта: двухступенчатая'));assert(specs.includes('АКБ: Li-Ion 51,2 В / 277 А·ч'));assert(specs.includes('стояночный тормоз ножной'));
+ assert(!(await page.locator('article').innerText()).includes('hidden@example.org'));
+ const downloadPromise=page.waitForEvent('download',{timeout:60000});await page.click('#pdf');const download=await downloadPromise;await download.saveAs(path.resolve('verification/catalog-v2-export.pdf'));
+ assert(!await page.locator('#app-error').innerText());const number=await page.inputValue('#num');
+ await page.reload();await page.waitForFunction(()=>document.querySelector('#items').children.length===1);assert.equal(await page.inputValue('#num'),number);assert.equal(await page.inputValue('#manager_email'),'demo@example.org');
+ await page.click('#import-open');await page.setInputFiles('#price-file',path.resolve('verification/catalog-v2-runtime/new.xlsx'));await page.waitForFunction(()=>!document.querySelector('#activate').disabled);assert.match(await page.locator('#import-preview').innerText(),/Требуют привязки: 2/);await page.click('#activate');await page.waitForFunction(()=>!document.querySelector('#import-dialog').open);
+ assert.match(clean(await page.locator('#totals').innerText()),/2134440,00/);
+ await page.click('#new');await page.click('#add');await page.selectOption('#category','Учебная техника');await page.selectOption('#model',model('TEST14QC'));await page.waitForFunction(()=>document.querySelectorAll('#options .catalog-entry').length===1);assert.match(clean(await page.locator('#options').innerText()),/2190000,00/);
+ await page.selectOption('#model',model('TEST50'));await page.waitForFunction(()=>document.querySelector('#catalog-count').textContent.includes('нет подходящих'));assert.equal(await page.locator('#options .catalog-entry').count(),0);
+ await page.selectOption('#model','');await page.selectOption('#category','');await page.fill('#search','TEST30');
+ await page.waitForFunction(()=>document.querySelector('#catalog-count').textContent==='Найдено исполнений — 1'&&document.querySelector('#options').textContent.includes('TEST30')&&!document.querySelector('#options').textContent.includes('TEST99'));
+ await page.getByRole('button',{name:'Связать с моделью',exact:true}).click();
+ await page.selectOption('#binding-model',model('TEST30'));await page.click('#binding-save');await page.waitForFunction(()=>!document.querySelector('#binding-dialog').open);await page.getByRole('button',{name:'Добавить',exact:true}).waitFor();
+ await page.keyboard.press('Escape');
+ for(const width of [320,375,1440]){await page.setViewportSize({width,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width);}
+ assert.deepEqual(errors,[]);
+ console.log('PASS categories/models/executions, keyboard labels, moved cells, updated prices, immutable saved quote, missing model, manual binding, editable offer/contacts, Russian specs, exact totals, PDF download, reload, widths');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
