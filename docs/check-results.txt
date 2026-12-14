@@ -1,0 +1,39 @@
+Clean publication copy; 2026-12-14; Windows; Python 3.14.3; Node 24.21.0; Edge 159; Playwright 1.62.1.
+
+$ python demo.py --no-server
+Demo data: [clean copy]\demo-data
+
+$ python demo.py --no-server
+Demo data: [clean copy]\demo-data
+
+PASS repeated demo startup: database unchanged
+
+$ python app_server.py --no-server
+
+PASS fresh working launch: empty local database
+
+$ python tools/check.py --browser
+Prepared fictional fixtures in verification/runtime
+Prepared fictional catalog in verification/catalog-v2-runtime
+PASS 159.0.4402.55 import/replace, clients/profile, save/reload/copy, validation, photos, PDF, widths, local requests
+PASS categories/models/executions, keyboard labels, moved cells, updated prices, immutable saved quote, missing model, manual binding, editable offer/contacts, Russian specs, exact totals, PDF download, reload, widths
+PASS server process restart: saved quote and clients retained
+PASS all requested checks
+test_attachment_after_mast_rows_is_not_a_forklift (test_app.AppTests.test_attachment_after_mast_rows_is_not_a_forklift) ... ok
+test_broken_file (test_app.AppTests.test_broken_file) ... ok
+test_duplicate_execution_confirmation_is_version_specific (test_app.AppTests.test_duplicate_execution_confirmation_is_version_specific) ... ok
+test_explicit_model_with_full_specification_is_equipment (test_app.AppTests.test_explicit_model_with_full_specification_is_equipment) ... ok
+test_import_only_retail (test_app.AppTests.test_import_only_retail) ... ok
+test_mast_word_is_not_model_suffix (test_app.AppTests.test_mast_word_is_not_model_suffix) ... ok
+test_merged_model_and_different_options_header (test_app.AppTests.test_merged_model_and_different_options_header) ... ok
+test_multiple_variants_and_missing (test_app.AppTests.test_multiple_variants_and_missing) ... ok
+test_round_after_conversion (test_app.AppTests.test_round_after_conversion) ... ok
+test_saved_snapshot_replacement_restart_copy_conflict (test_app.AppTests.test_saved_snapshot_replacement_restart_copy_conflict) ... ok
+test_structure_ambiguous_service_and_manual_binding (test_app.AppTests.test_structure_ambiguous_service_and_manual_binding) ... ok
+test_structure_price_move_update_and_snapshot (test_app.AppTests.test_structure_price_move_update_and_snapshot) ... ok
+test_structure_unpriced_model_and_changed_specification (test_app.AppTests.test_structure_unpriced_model_and_changed_specification) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.387s
+
+OK
