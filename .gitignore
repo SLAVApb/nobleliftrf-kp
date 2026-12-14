@@ -1,0 +1,31 @@
+# Private working data, generated artifacts and local history
+/data/
+/demo-data/
+/verification/
+/dist/
+/ACCEPTANCE.md
+/PROJECT_BRIEF.md
+/AGENTS.md
+/sample.pdf
+/preview.png
+# Legacy prototype retained locally; prototype.css is used by the application
+/prototype.html
+/prototype.js
+/tests/check-prototype.cjs
+/assets/
+# Environments, secrets and local databases
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+.env
+.env.*
+*.log
+*.zip
+*.xlsx
+*.xls
+*.xlsm
+Thumbs.db
+.DS_Store

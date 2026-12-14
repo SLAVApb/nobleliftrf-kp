@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор КП · NobleLiftRF</title>
+<link rel="stylesheet" href="prototype.css">
+<link rel="stylesheet" href="app.css">
+<script defer src="document.js"></script>
+<script defer src="app.js"></script>
+<header><div class="bar"><img src="logo.png" alt="Ноблелифт"><b>Конструктор КП</b><small>Локальная версия</small></div></header>
+<main>
+<div class="top"><h1 id="page-title">Новое предложение</h1><div class="actions"><button id="new">Новое КП</button><button id="history">История</button><button id="save">Сохранить КП</button><button id="print">Печать</button><button id="pdf" class="primary">Скачать PDF</button></div></div>
+<div class="price-bar"><div><b>Действующий прайс</b><p id="price-info">Загрузка…</p></div><div class="actions price-actions"><button id="import-report">Сводка импорта</button><button id="import-open">Загрузить новый прайс</button></div></div>
+<p id="app-message" role="status" aria-live="polite"></p>
+<p id="app-error" role="alert"></p>
+<noscript>Для работы приложения включите JavaScript.</noscript>
+<div class="layout">
+<form>
+<section>
+<h2>Заказчик и документ</h2>
+<div class="grid">
+<label class="wide">Клиент из справочника<select id="client-select"><option value="">Новый клиент</option></select></label>
+<label class="wide">Компания<input id="client" maxlength="200" required></label>
+<label>Контактное лицо<input id="person" maxlength="120"></label>
+<label>Электронная почта<input type="email" id="mail" maxlength="200"></label>
+<label>Телефон<input type="tel" id="phone" maxlength="80"></label>
+<div class="field-action"><button type="button" id="client-save">Сохранить клиента</button></div>
+<label>Номер КП<input id="num" maxlength="80" placeholder="Назначится при сохранении"></label>
+<label>Дата<input type="date" id="date" required></label>
+</div></section>
+<section>
+<div class="row"><h2>Техника</h2><button type="button" id="add">＋ Из каталога</button></div>
+<div id="items"></div>
+<p id="error" role="alert"></p>
+</section>
+<section><h2>Условия и контакты</h2>
+<div class="grid">
+<div class="wide"><label for="offer">Оффер для этого КП</label><textarea id="offer" rows="2" maxlength="400" aria-describedby="offer-hint"></textarea><p id="offer-hint" class="field-hint">Только согласованные сведения о товаре, наличии и сроках.</p></div>
+<label>Оплата<input id="pay" maxlength="400" required></label>
+<label>Доставка<input id="ship" maxlength="400" required></label>
+<label>Срок действия<input id="valid" maxlength="200" required></label>
+<label>Менеджер<input id="manager" maxlength="120" required></label>
+<label class="wide">Контакты менеджера<input id="contact" maxlength="300" required></label>
+<label>Email менеджера<input type="email" id="manager_email" maxlength="200"></label>
+<label>Сайт продавца<input id="seller_site" maxlength="200"></label>
+<input type="hidden" id="seller_brand">
+<div class="wide"><label for="trust">Почему мы</label><textarea id="trust" rows="3" maxlength="600" aria-describedby="trust-hint"></textarea><p id="trust-hint" class="field-hint">Подтверждённые условия гарантии, сервиса и поставки запчастей. Каждое преимущество — с новой строки.</p></div>
+<label class="wide">Реквизиты продавца<textarea id="seller" rows="3" maxlength="1000" required></textarea></label>
+<button type="button" id="profile-save" class="wide">Сохранить как типовые условия и реквизиты</button>
+</div></section>
+</form>
+<aside>
+<div class="row"><h2>Предпросмотр</h2><span class="live">Обновляется автоматически</span></div>
+<article>
+<div class="document-brand">
+<div class="dealer-mark"><span class="header-logo-window"><img src="logo.png" alt="Noblelift"></span><span class="dealer-caption">официальный дилер Noblelift</span></div>
+<p class="header-tagline">Техника для склада<br>и перемещения грузов</p>
+<div class="header-contacts"><strong>+7 (499) 281-85-32</strong><span>noblelift@internet.ru</span><span>Москва, Нарвская, 2</span></div>
+</div>
+<div id="meta"></div>
+<h2 class="document-title">КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ</h2>
+<strong id="who"></strong>
+<p id="details"></p>
+<p id="offer-text" class="offer" hidden></p>
+<div id="product-cards" aria-label="Предлагаемая техника"></div>
+<div class="pricing-summary">
+<table><thead><tr><th>Наименование</th><th>Кол.</th><th>Цена, ₽</th><th>Сумма, ₽</th></tr></thead><tbody></tbody></table>
+<div id="totals" role="status"></div>
+</div>
+<h3>Условия поставки</h3>
+<div id="conditions"></div>
+<div id="trust-block" hidden><h3>Почему мы</h3><div id="trust-text"></div></div>
+<p class="cta">Чтобы зафиксировать цену и зарезервировать технику — свяжитесь с менеджером или ответьте на это письмо.</p>
+<footer><strong id="manager-contact"></strong><p id="seller-details"></p></footer>
+</article>
+</aside>
+</div>
+</main>
+<dialog id="catalog-dialog" aria-labelledby="heading"><div class="row"><h2 id="heading">Каталог из прайса</h2><button data-close aria-label="Закрыть каталог">×</button></div>
+<p>Розничная цена · 1 CNY = 15 ₽ · НДС 22% включён</p>
+<div class="grid"><div><label for="category">Категория</label><select id="category"><option value="">Все категории</option></select></div><div><label for="model">Модель</label><select id="model"><option value="">Все модели</option></select></div></div>
+<label>Модель или комплектация<input id="search" type="search" placeholder="Например, FE4P25N 3000"></label>
+<div class="grid"><div><label for="sheet">Раздел прайса</label><select id="sheet"><option value="">Все разделы</option></select></div><div><label for="kind">Тип позиции</label><select id="kind"><option value="">Техника и опции</option><option value="equipment">Техника</option><option value="option">Опции</option></select></div></div>
+<label class="checkbox-filter"><input id="review-only" type="checkbox">Только строки для проверки привязки</label>
+<p id="catalog-count" role="status"></p><div id="options"></div><button id="more" hidden>Показать ещё</button></dialog>
+<dialog id="binding-dialog" aria-labelledby="binding-title"><div class="row"><h2 id="binding-title">Связать исполнение с моделью</h2><button data-close aria-label="Закрыть привязку">×</button></div><p id="binding-source"></p><label for="binding-model">Модель структуры</label><select id="binding-model"></select><p>Проверьте модель и комплектацию по прайсу. Для уникального описания связь сохранится в последующих прайсах. Повторяющиеся описания подтверждаются отдельно для каждой версии прайса.</p><button id="binding-save" class="primary">Подтвердить соответствие</button><p id="binding-error" role="alert"></p></dialog>
+<dialog id="import-dialog" aria-labelledby="import-title"><div class="row"><h2 id="import-title">Обновление прайса</h2><button data-close aria-label="Закрыть импорт">×</button></div>
+<p>Сначала проверьте результат загрузки. Сохранённые КП сохранят свои цены и комплектации.</p>
+<label>Прайс Excel (.xlsx)<input type="file" id="price-file" accept=".xlsx" aria-describedby="import-message"></label>
+<p id="import-message" role="status"></p><p id="import-error" role="alert"></p><div id="import-preview"></div>
+<button id="activate" class="primary" disabled>Использовать этот прайс</button></dialog>
+<dialog id="history-dialog" aria-labelledby="history-title"><div class="row"><h2 id="history-title">Сохранённые предложения</h2><button data-close aria-label="Закрыть историю">×</button></div>
+<label>Номер или клиент<input id="history-search" type="search"></label><div id="history-list"></div></dialog>
+<dialog id="material-dialog" aria-labelledby="material-title"><div class="row"><h2 id="material-title">Материалы производителя</h2><button data-close aria-label="Закрыть материалы">×</button></div>
+<p>Выберите страницу нужной модели или серии на noblelift.com.ru. Фотография серии может отличаться от заказанной комплектации.</p>
+<label>Поиск модели или серии<input type="search" id="material-search"></label><div id="material-list"></div>
+<label>Адрес другой карточки на noblelift.com.ru<input type="url" id="material-url" placeholder="https://noblelift.com.ru/catalog/…"></label><button id="material-load">Загрузить по адресу</button><p id="material-error" role="alert"></p></dialog>
+</html>
